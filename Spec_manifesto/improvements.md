@@ -223,6 +223,72 @@ Ensure the app is usable by people with disabilities.
 
 ---
 
+## 11. Layout & Above-the-Fold Optimization
+
+**Priority:** High | **Complexity:** Medium | **Effort:** ~1-2 hours
+
+### Issues
+- Page requires scrolling to see the artwork
+- Tab navigation (SEE/READ/HEAR/SPEAK) takes vertical space below the quote
+- Goethe quote takes significant vertical space
+- Art display area could have better background contrast
+
+### Proposed Solution: Minimal Header with Integrated Tabs
+
+1. **Remove the Goethe quote entirely** — Let the content speak for itself
+2. **Move tabs to header** — Next to the theme toggle button
+3. **Update deity subtitles:**
+   - Horus: "THE BODY" (instead of "THE DAYLIGHT RITUAL")
+   - Thoth: "THE MIND" (instead of "THE MIDNIGHT RITUAL")
+
+#### New Layout:
+```
+┌─────────────────────────────────────────────────────────────┐
+│ 𓂀 HORUS              [SEE][READ][HEAR][SPEAK]          🌙  │
+│   THE BODY                                                  │
+├─────────────────────────────────────────────────────────────┤
+│                                                             │
+│                    [ARTWORK/CONTENT]                        │
+│                  (fills entire viewport)                    │
+│                                                             │
+└─────────────────────────────────────────────────────────────┘
+```
+
+### Files to Modify
+- [index.html](file:///c:/Users/Usuario/Documents/Developer/Projects/Codeacademy/Goethe_Art_App/daily_inspiration/templates/daily_inspiration/index.html)
+  - Remove `.quote-section` entirely
+  - Move `.tab-nav` into `<header>`
+- [app.js](file:///c:/Users/Usuario/Documents/Developer/Projects/Codeacademy/Goethe_Art_App/daily_inspiration/static/js/app.js)
+  - Change `ritualText` from "THE DAYLIGHT RITUAL" to "THE BODY"
+  - Change `ritualText` from "THE MIDNIGHT RITUAL" to "THE MIND"
+- [styles.css](file:///c:/Users/Usuario/Documents/Developer/Projects/Codeacademy/Goethe_Art_App/daily_inspiration/static/css/styles.css)
+  - Adjust header layout for tabs
+  - Reduce `.content-display` padding
+  - Remove `.quote-section` styles (optional cleanup)
+
+### Tasks: Compact Layout
+- [ ] Remove `.quote-section` from `index.html`
+- [ ] Move `.tab-nav` from `<main>` into `<header>` (between brand and theme toggle)
+- [ ] Update header CSS: `display: flex; justify-content: space-between; align-items: center;`
+- [ ] Make `.tab-nav` smaller/compact (reduce padding)
+- [ ] Reduce `.content-display` padding (from `4rem` to `2rem`)
+
+### Tasks: Deity Subtitles
+- [ ] In `app.js`, change Horus subtitle to "THE BODY"
+- [ ] In `app.js`, change Thoth subtitle to "THE MIND"
+
+### Tasks: Art Background Contrast
+- [ ] Add subtle border/shadow around artwork image
+- [ ] Ensure contrast works in both Horus (light) and Thoth (dark) themes
+
+### Tasks: Viewport Fitting
+- [ ] Set `max-height: calc(100vh - 100px)` on `.content-display`
+- [ ] Limit artwork image height to fit viewport
+- [ ] Test on different screen sizes (laptop, desktop, mobile)
+
+
+---
+
 ## Summary: Suggested Order of Implementation
 
 | Order | Improvement | Why First? |

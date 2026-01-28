@@ -1,11 +1,23 @@
 from django.shortcuts import render
 from django.http import JsonResponse, HttpResponse
+from django_ratelimit.decorators import ratelimit
+from django_ratelimit.exceptions import Ratelimited
 import requests
 import random
 
 def index(request):
     return render(request, 'daily_inspiration/index.html')
 
+
+# Custom handler for rate limit exceeded
+def ratelimit_handler(request, exception):
+    return JsonResponse({
+        'error': 'Too many requests. Please wait a moment and try again.',
+        'retry_after': 60
+    }, status=429)
+
+
+@ratelimit(key='ip', rate='30/m', method='GET', block=True)
 def get_music(request):
     # Curated list of artists for contemplative music
     artists = [
@@ -47,6 +59,8 @@ def get_music(request):
     except Exception as e:
         return JsonResponse({'error': str(e)}, status=500)
 
+
+@ratelimit(key='ip', rate='30/m', method='GET', block=True)
 def get_quote(request):
     try:
         url = 'https://zenquotes.io/api/random'
@@ -57,6 +71,8 @@ def get_quote(request):
     except Exception as e:
         return JsonResponse({'error': str(e)}, status=500)
 
+
+@ratelimit(key='ip', rate='60/m', method='GET', block=True)
 def proxy_image(request):
     url = request.GET.get('url')
     if not url:

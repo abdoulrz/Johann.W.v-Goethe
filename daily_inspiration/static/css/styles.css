@@ -45,167 +45,153 @@ body {
     background-color: var(--bg-color);
     color: var(--text-color);
     min-height: 100vh;
+    margin: 0;
+    padding: 0;
+}
+
+/* App Layout - Content + Sidebar */
+.app-layout {
+    display: flex;
+    flex-direction: row;
+    min-height: 100vh;
+    width: 100%;
+}
+
+/* Sidebar - fixed on right */
+.sidebar {
+    order: 2;
     display: flex;
     flex-direction: column;
-}
-
-/* Header */
-header {
-    display: flex;
-    justify-content: space-between;
     align-items: center;
-    padding: 1.5rem 3rem;
+    padding: 1rem 0.75rem;
+    gap: 2rem;
+    background-color: transparent;
+    flex-shrink: 0;
+    width: 70px;
 }
 
-.brand {
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-}
-
-.eye-icon {
-    font-size: 2rem;
-    color: var(--accent-color);
-}
-
-.brand-text h1 {
-    font-family: var(--font-heading);
-    font-size: 1.8rem;
-    letter-spacing: 2px;
-    color: var(--text-color);
-    line-height: 1;
-}
-
-.brand-text p {
-    font-family: var(--font-heading);
-    font-size: 0.7rem;
-    letter-spacing: 3px;
-    color: var(--accent-color);
-    font-weight: 700;
-}
-
+/* Theme Toggle - uses opposite god's colors */
 #theme-toggle {
     background: none;
-    border: none;
+    border: 2px solid var(--accent-color);
+    border-radius: 50%;
+    width: 50px;
+    height: 50px;
     font-size: 1.5rem;
     cursor: pointer;
-    color: var(--accent-color);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease;
+}
+
+/* Horus mode: Thoth symbol in night/blue tones */
+[data-theme="horus"] #theme-toggle {
+    color: #4a6fa5;
+    border-color: #4a6fa5;
+    background: rgba(74, 111, 165, 0.1);
+}
+
+/* Thoth mode: Horus symbol in day/gold tones */
+[data-theme="thoth"] #theme-toggle {
+    color: #c4a35a;
+    border-color: #c4a35a;
+    background: rgba(196, 163, 90, 0.1);
+}
+
+#theme-toggle:hover {
+    transform: scale(1.1);
 }
 
 /* Main Layout */
 .main-container {
-    max-width: 1400px;
-    /* Much wider */
-    margin: 0 auto;
-    width: 100%;
-    padding: 2rem;
-    text-align: center;
+    order: 1;
+    flex: 1;
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
 }
 
-/* Quote Section */
-.quote-section {
-    margin-bottom: 3rem;
-    max-width: 800px;
-    margin-left: auto;
-    margin-right: auto;
-}
-
-blockquote {
-    font-size: 1.4rem;
-    font-style: italic;
-    margin-bottom: 1rem;
-    color: var(--text-color);
-    line-height: 1.6;
-}
-
-cite {
-    font-family: var(--font-heading);
-    font-size: 0.8rem;
-    text-transform: uppercase;
-    letter-spacing: 2px;
-    opacity: 0.7;
-}
-
-/* Tab Navigation */
+/* Tab Navigation - Vertical Block */
 .tab-nav {
-    display: inline-flex;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
     background-color: var(--nav-bg);
-    border-radius: 50px;
-    padding: 0.5rem;
-    gap: 0.5rem;
-    margin-bottom: 3rem;
-    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.05);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
 }
 
 .tab-btn {
     background: transparent;
     border: none;
-    padding: 0.8rem 2rem;
-    border-radius: 40px;
+    padding: 0.75rem 0.5rem;
     font-family: var(--font-heading);
     font-weight: 700;
-    font-size: 0.9rem;
+    font-size: 0.65rem;
     color: var(--text-color);
     cursor: pointer;
     letter-spacing: 1px;
     text-transform: uppercase;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+    transition: all 0.2s ease;
+}
+
+.tab-btn:last-child {
+    border-bottom: none;
 }
 
 .tab-btn:hover {
-    opacity: 0.7;
+    background-color: rgba(0, 0, 0, 0.05);
 }
 
 .tab-btn.active {
     background-color: var(--accent-color);
     color: var(--accent-text);
-    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
 }
 
 /* Content Card */
 .content-display {
     background-color: var(--card-bg);
-    padding: 4rem;
-    /* More breathing room */
+    padding: 2rem;
     border-radius: 20px;
-    min-height: 500px;
-    /* Layout stability */
+    min-height: 400px;
+    max-height: calc(100vh - 120px);
+    overflow-y: auto;
     box-shadow: var(--shadow);
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: flex-start;
-    /* Start from top */
     border: 1px solid rgba(0, 0, 0, 0.05);
-    /* Subtle border */
     width: 100%;
-    /* Take full container width */
+    flex: 1;
 }
 
 /* Specific Content Styles */
 .content-display img {
     max-width: 100%;
-    max-height: 70vh;
-    /* Allow taller images */
+    max-height: 45vh;
     border-radius: 4px;
-    /* Slight rounding like a canvas */
     box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
-    margin-bottom: 3rem;
+    margin-bottom: 1rem;
     object-fit: contain;
 }
 
 .content-display h2 {
     font-family: var(--font-heading);
-    font-size: 3rem;
-    /* Larger */
-    margin-bottom: 0.5rem;
+    font-size: 2rem;
+    margin-bottom: 0.3rem;
     font-weight: 400;
 }
 
 .content-display .subtitle {
     font-style: italic;
     color: var(--accent-color);
-    margin-bottom: 3rem;
-    font-size: 1.4rem;
+    margin-bottom: 1rem;
+    font-size: 1.1rem;
 }
 
 .content-display .description,
@@ -378,4 +364,125 @@ cite {
     margin-top: 0.5rem;
     font-size: 0.85rem;
     opacity: 0.6;
+}
+
+/* ============================================
+   SKELETON LOADING ANIMATIONS
+   ============================================ */
+
+/* Shimmer animation */
+@keyframes shimmer {
+    0% {
+        background-position: -200% 0;
+    }
+
+    100% {
+        background-position: 200% 0;
+    }
+}
+
+/* Base skeleton element */
+.skeleton {
+    background: linear-gradient(90deg,
+            rgba(255, 255, 255, 0.05) 25%,
+            rgba(255, 255, 255, 0.15) 50%,
+            rgba(255, 255, 255, 0.05) 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.5s infinite;
+    border-radius: 4px;
+}
+
+[data-theme="horus"] .skeleton {
+    background: linear-gradient(90deg,
+            rgba(0, 0, 0, 0.05) 25%,
+            rgba(0, 0, 0, 0.1) 50%,
+            rgba(0, 0, 0, 0.05) 75%);
+    background-size: 200% 100%;
+}
+
+/* Skeleton container */
+.skeleton-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    gap: 1rem;
+}
+
+/* Title skeleton */
+.skeleton-title {
+    width: 60%;
+    height: 2rem;
+    margin-bottom: 0.5rem;
+}
+
+/* Subtitle skeleton */
+.skeleton-subtitle {
+    width: 40%;
+    height: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+/* Image skeleton (for art) */
+.skeleton-image {
+    width: 100%;
+    max-width: 500px;
+    height: 300px;
+    border-radius: 8px;
+}
+
+/* Text line skeleton (for poems/quotes) */
+.skeleton-line {
+    width: 100%;
+    height: 1rem;
+    margin-bottom: 0.75rem;
+}
+
+.skeleton-line.short {
+    width: 70%;
+}
+
+.skeleton-line.medium {
+    width: 85%;
+}
+
+/* Audio player skeleton (for music) */
+.skeleton-player {
+    width: 100%;
+    max-width: 400px;
+    height: 80px;
+    border-radius: 12px;
+}
+
+/* Quote skeleton */
+.skeleton-quote {
+    width: 80%;
+    height: 4rem;
+    margin: 2rem 0;
+}
+
+/* ============================================
+   ERROR MESSAGES
+   ============================================ */
+
+.error-message {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    padding: 3rem 2rem;
+    text-align: center;
+}
+
+.error-message .error-icon {
+    font-size: 2.5rem;
+    opacity: 0.6;
+}
+
+.error-message p {
+    font-size: 1.1rem;
+    color: var(--text-color);
+    opacity: 0.8;
+    max-width: 400px;
 }

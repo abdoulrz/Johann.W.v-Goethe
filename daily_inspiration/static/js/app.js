@@ -1,8 +1,6 @@
 document.addEventListener('DOMContentLoaded', () => {
     const themeToggle = document.getElementById('theme-toggle');
     const themeIcon = document.getElementById('theme-icon');
-    const deityName = document.getElementById('deity-name');
-    const ritualText = document.getElementById('ritual-text');
     const html = document.documentElement;
     const contentDisplay = document.getElementById('main-content');
     const tabBtns = document.querySelectorAll('.tab-btn');
@@ -30,21 +28,56 @@ document.addEventListener('DOMContentLoaded', () => {
         html.setAttribute('data-theme', theme);
         localStorage.setItem('theme', theme);
         if (theme === 'horus') {
-            themeIcon.textContent = '🌙';  // Button toggles to Night
-            deityName.textContent = 'HORUS';
-            ritualText.textContent = 'THE DAYLIGHT RITUAL';
-            // Set the main brand icon to Eye of Horus
-            document.querySelector('.eye-icon').textContent = '𓂀';
+            // Horus - Day theme, show Thoth symbol to switch
+            themeIcon.textContent = '𓁟';
         } else {
-            themeIcon.textContent = '☀️'; // Button toggles to Day
-            deityName.textContent = 'THOTH';
-            ritualText.textContent = 'THE MIDNIGHT RITUAL';
-            // Set the main brand icon to Thoth (Ibis) or Moon if font missing. 
-            // using Unicode Ibis if possible, but fallback to Moon for safety if needed.
-            // Let's use the Crescent Moon for Thoth as he's a moon god, or 𓁟 if we want to be fancy.
-            // The user asked for "real symbol".
-            document.querySelector('.eye-icon').textContent = '𓁟';
+            // Thoth - Night theme, show Horus symbol to switch
+            themeIcon.textContent = '𓂀';
         }
+    }
+
+    // ============================================
+    // FETCH WITH RETRY & TIMEOUT
+    // ============================================
+    async function fetchWithRetry(url, options = {}, retries = 3, timeout = 4000) {
+        for (let attempt = 1; attempt <= retries; attempt++) {
+            try {
+                const controller = new AbortController();
+                const timeoutId = setTimeout(() => controller.abort(), timeout);
+
+                const response = await fetch(url, {
+                    ...options,
+                    signal: controller.signal
+                });
+
+                clearTimeout(timeoutId);
+
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}`);
+                }
+
+                return await response.json();
+            } catch (error) {
+                console.warn(`Attempt ${attempt}/${retries} failed for ${url}:`, error.message);
+
+                if (attempt === retries) {
+                    throw error; // Give up after final retry
+                }
+
+                // Wait before retrying (exponential backoff)
+                await new Promise(r => setTimeout(r, 500 * attempt));
+            }
+        }
+    }
+
+    // Elegant error display helper
+    function showError(message, emoji = '✦') {
+        return `
+            <div class="error-message">
+                <span class="error-icon">${emoji}</span>
+                <p>${message}</p>
+            </div>
+        `;
     }
 
     // Tab Logic
@@ -61,12 +94,62 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
+    // Skeleton templates for each content type
+    const skeletons = {
+        see: `
+            <div class="skeleton-container">
+                <div class="skeleton skeleton-title"></div>
+                <div class="skeleton skeleton-subtitle"></div>
+                <div class="skeleton skeleton-image"></div>
+            </div>
+        `,
+        read: `
+            <div class="skeleton-container">
+                <div class="skeleton skeleton-title"></div>
+                <div class="skeleton skeleton-subtitle"></div>
+                <div class="skeleton skeleton-line"></div>
+                <div class="skeleton skeleton-line medium"></div>
+                <div class="skeleton skeleton-line"></div>
+                <div class="skeleton skeleton-line short"></div>
+                <div class="skeleton skeleton-line medium"></div>
+                <div class="skeleton skeleton-line"></div>
+            </div>
+        `,
+        hear: `
+            <div class="skeleton-container">
+                <div class="skeleton skeleton-title"></div>
+                <div class="skeleton skeleton-subtitle"></div>
+                <div class="skeleton skeleton-player"></div>
+            </div>
+        `,
+        speak: `
+            <div class="skeleton-container">
+                <div class="skeleton skeleton-quote"></div>
+                <div class="skeleton skeleton-subtitle"></div>
+            </div>
+        `
+    };
+
     async function loadContent(tab) {
-        // Clear current content temporarily or show loader if not cached
-        // Remove strict caching for Art to allow retrying if it failed
-        if (tab === 'see' || !contentCache[tab]) {
-            contentDisplay.innerHTML = '<div class="loader">Invoking the muse...</div>';
+        // If content is already cached, show it immediately
+        if (contentCache[tab]) {
+            contentDisplay.innerHTML = contentCache[tab];
+
+            // Re-attach click handler for art images
+            if (tab === 'see') {
+                const artImg = contentDisplay.querySelector('.artwork-image');
+                if (artImg) {
+                    artImg.style.cursor = 'zoom-in';
+                    const imgSrc = artImg.src;
+                    const imgAlt = artImg.alt;
+                    artImg.addEventListener('click', () => openFullscreen(imgSrc, imgAlt));
+                }
+            }
+            return;
         }
+
+        // Show skeleton loader for this content type
+        contentDisplay.innerHTML = skeletons[tab] || '<div class="loader">Loading...</div>';
 
         switch (tab) {
             case 'see':
@@ -153,12 +236,14 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         try {
-            const response = await fetch('https://poetrydb.org/random');
-            const data = await response.json();
+            const data = await fetchWithRetry('https://poetrydb.org/random');
             const poem = data[0];
 
+            if (!poem || !poem.lines) {
+                throw new Error('Invalid poem data');
+            }
+
             // Join lines into prose paragraphs
-            // Split into paragraphs wherever there are blank lines, or group every ~8 lines
             let paragraphs = [];
             let currentPara = [];
 
@@ -180,7 +265,6 @@ document.addEventListener('DOMContentLoaded', () => {
             let proseHtml = '';
             paragraphs.forEach((para, idx) => {
                 if (idx === 0 && para.length > 0) {
-                    // Drop cap: first letter separate
                     const firstLetter = para.charAt(0);
                     const rest = para.slice(1);
                     proseHtml += `<p class="prose-paragraph first-para"><span class="drop-cap">${firstLetter}</span>${rest}</p>`;
@@ -199,7 +283,8 @@ document.addEventListener('DOMContentLoaded', () => {
             contentCache.read = htmlContent;
             contentDisplay.innerHTML = htmlContent;
         } catch (e) {
-            contentDisplay.innerHTML = '<p>The poet is silent.</p>';
+            console.error('Poem fetch failed:', e);
+            contentDisplay.innerHTML = showError('The poet is resting. Please try again.', '📜');
         }
     }
 
@@ -210,11 +295,9 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         try {
-            const response = await fetch('/get-music/');
-            const data = await response.json();
+            const data = await fetchWithRetry('/get-music/');
 
             if (data.video_id) {
-                // YouTube embed with privacy-enhanced mode
                 const youtubeUrl = `https://www.youtube.com/watch?v=${data.video_id}`;
                 const htmlContent = `
                     <h2>${data.title}</h2>
@@ -235,13 +318,13 @@ document.addEventListener('DOMContentLoaded', () => {
                 contentCache.hear = htmlContent;
                 contentDisplay.innerHTML = htmlContent;
             } else if (data.error) {
-                contentDisplay.innerHTML = `<p>The muse is quiet: ${data.error}</p>`;
+                contentDisplay.innerHTML = showError(`The muse is quiet: ${data.error}`, '🎵');
             } else {
-                contentDisplay.innerHTML = '<p>Silence fills the air.</p>';
+                contentDisplay.innerHTML = showError('Silence fills the air.', '🎵');
             }
         } catch (e) {
-            console.error(e);
-            contentDisplay.innerHTML = '<p>Could not hear the song.</p>';
+            console.error('Music fetch failed:', e);
+            contentDisplay.innerHTML = showError('The musicians are tuning. Please try again.', '🎵');
         }
     }
 
@@ -252,8 +335,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         try {
-            const response = await fetch('/get-quote/');
-            const data = await response.json();
+            const data = await fetchWithRetry('/get-quote/');
 
             if (data.q) {
                 const htmlContent = `
@@ -267,10 +349,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 contentCache.speak = htmlContent;
                 contentDisplay.innerHTML = htmlContent;
             } else {
-                contentDisplay.innerHTML = '<p>Wisdom is silent today.</p>';
+                contentDisplay.innerHTML = showError('Wisdom is silent today.', '💭');
             }
         } catch (e) {
-            contentDisplay.innerHTML = '<p>The oracle is unreachable.</p>';
+            console.error('Quote fetch failed:', e);
+            contentDisplay.innerHTML = showError('The oracle is meditating. Please try again.', '💭');
         }
     }
 

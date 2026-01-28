@@ -5,52 +5,60 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Goethe's Daily Ritual</title>
+    <title>Goethe's Daily Ritual — Art, Poetry, Music & Wisdom</title>
+
+    <!-- SEO Meta Tags -->
+    <meta name="description"
+        content="A daily ritual of inspiration featuring curated art from the Met, classic poetry, contemplative music, and timeless wisdom. Experience beauty through seeing, reading, hearing, and speaking.">
+    <meta name="keywords" content="daily inspiration, art, poetry, music, wisdom, Goethe, Met Museum, contemplative">
+    <meta name="author" content="Goethe Art App">
+
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Goethe's Daily Ritual">
+    <meta property="og:description"
+        content="A daily ritual of inspiration featuring curated art, classic poetry, contemplative music, and timeless wisdom.">
+    <meta property="og:image" content="{% static 'favicon.png' %}">
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Goethe's Daily Ritual">
+    <meta name="twitter:description" content="Experience daily inspiration through art, poetry, music, and wisdom.">
+
+    <!-- Theme Color -->
+    <meta name="theme-color" content="#c4a35a">
+
     <!-- Fonts matching the elegant serif style -->
     <link
         href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,400&display=swap"
         rel="stylesheet">
-    <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}?v=6">
     <link rel="icon" type="image/png" href="{% static 'favicon.png' %}">
 </head>
 
 <body>
-    <header>
-        <div class="brand">
-            <span class="eye-icon">👁️</span>
-            <div class="brand-text">
-                <h1 id="deity-name">HORUS</h1>
-                <p id="ritual-text">THE DAYLIGHT RITUAL</p>
-            </div>
-        </div>
-        <button id="theme-toggle" aria-label="Toggle Theme">
-            <span class="icon" id="theme-icon">🌙</span>
-        </button>
-    </header>
+    <div class="app-layout">
+        <main class="main-container">
+            <section class="content-display" id="main-content">
+                <!-- Dynamic content loads here -->
+                <div class="loader">Unveiling the visual...</div>
+            </section>
+        </main>
 
-    <main class="main-container">
-        <div class="quote-section">
-            <blockquote>
-                "One should each day try to hear a little song, read a good poem, see a fine picture, and, if it were
-                possible, speak a few reasonable words."
-            </blockquote>
-            <cite>— JOHANN WOLFGANG VON GOETHE</cite>
-        </div>
+        <aside class="sidebar">
+            <button id="theme-toggle" aria-label="Toggle Theme">
+                <span class="icon" id="theme-icon">𓂀</span>
+            </button>
+            <nav class="tab-nav">
+                <button class="tab-btn active" data-tab="see">SEE</button>
+                <button class="tab-btn" data-tab="read">READ</button>
+                <button class="tab-btn" data-tab="hear">HEAR</button>
+                <button class="tab-btn" data-tab="speak">SPEAK</button>
+            </nav>
+        </aside>
+    </div>
 
-        <nav class="tab-nav">
-            <button class="tab-btn active" data-tab="see">SEE</button>
-            <button class="tab-btn" data-tab="read">READ</button>
-            <button class="tab-btn" data-tab="hear">HEAR</button>
-            <button class="tab-btn" data-tab="speak">SPEAK</button>
-        </nav>
-
-        <section class="content-display" id="main-content">
-            <!-- Dynamic content loads here -->
-            <div class="loader">Unveiling the visual...</div>
-        </section>
-    </main>
-
-    <script src="{% static 'js/app.js' %}"></script>
+    <script src="{% static 'js/app.js' %}?v=6"></script>
 </body>
 
 </html>
