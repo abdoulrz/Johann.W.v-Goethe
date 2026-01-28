@@ -1,0 +1,55 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" data-theme="horus">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Goethe's Daily Ritual</title>
+    <!-- Fonts matching the elegant serif style -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,400&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+</head>
+
+<body>
+    <header>
+        <div class="brand">
+            <span class="eye-icon">👁️</span>
+            <div class="brand-text">
+                <h1 id="deity-name">HORUS</h1>
+                <p id="ritual-text">THE DAYLIGHT RITUAL</p>
+            </div>
+        </div>
+        <button id="theme-toggle" aria-label="Toggle Theme">
+            <span class="icon" id="theme-icon">🌙</span>
+        </button>
+    </header>
+
+    <main class="main-container">
+        <div class="quote-section">
+            <blockquote>
+                "One should each day try to hear a little song, read a good poem, see a fine picture, and, if it were
+                possible, speak a few reasonable words."
+            </blockquote>
+            <cite>— JOHANN WOLFGANG VON GOETHE</cite>
+        </div>
+
+        <nav class="tab-nav">
+            <button class="tab-btn active" data-tab="see">SEE</button>
+            <button class="tab-btn" data-tab="read">READ</button>
+            <button class="tab-btn" data-tab="hear">HEAR</button>
+            <button class="tab-btn" data-tab="speak">SPEAK</button>
+        </nav>
+
+        <section class="content-display" id="main-content">
+            <!-- Dynamic content loads here -->
+            <div class="loader">Unveiling the visual...</div>
+        </section>
+    </main>
+
+    <script src="{% static 'js/app.js' %}"></script>
+</body>
+
+</html>

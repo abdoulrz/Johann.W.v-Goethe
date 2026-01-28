@@ -1,0 +1,381 @@
+:root {
+    /* Horus Theme (Day) - Based on screenshot */
+    --bg-color: #fdfbef;
+    /* Creamy background */
+    --text-color: #5d4037;
+    /* Brownish text */
+    --accent-color: #e68a00;
+    /* Orange/Gold for active tab */
+    --accent-text: #ffffff;
+    --nav-bg: #f4e9d9;
+    /* Lighter beige for nav bar */
+    --card-bg: #ffffff;
+    /* White/Cream card */
+    --shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+
+    --font-heading: 'Cinzel', serif;
+    --font-body: 'Cormorant Garamond', serif;
+}
+
+[data-theme="thoth"] {
+    /* Thoth Theme (Night) */
+    --bg-color: #0d1117;
+    /* Deep dark blue/black */
+    --text-color: #c9d1d9;
+    /* Soft grey text */
+    --accent-color: #58a6ff;
+    /* Blue accent */
+    --accent-text: #0d1117;
+    --nav-bg: #161b22;
+    /* Darker nav bar */
+    --card-bg: #21262d;
+    /* Dark card */
+    --shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    transition: all 0.4s ease;
+}
+
+body {
+    font-family: var(--font-body);
+    background-color: var(--bg-color);
+    color: var(--text-color);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Header */
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.5rem 3rem;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.eye-icon {
+    font-size: 2rem;
+    color: var(--accent-color);
+}
+
+.brand-text h1 {
+    font-family: var(--font-heading);
+    font-size: 1.8rem;
+    letter-spacing: 2px;
+    color: var(--text-color);
+    line-height: 1;
+}
+
+.brand-text p {
+    font-family: var(--font-heading);
+    font-size: 0.7rem;
+    letter-spacing: 3px;
+    color: var(--accent-color);
+    font-weight: 700;
+}
+
+#theme-toggle {
+    background: none;
+    border: none;
+    font-size: 1.5rem;
+    cursor: pointer;
+    color: var(--accent-color);
+}
+
+/* Main Layout */
+.main-container {
+    max-width: 1400px;
+    /* Much wider */
+    margin: 0 auto;
+    width: 100%;
+    padding: 2rem;
+    text-align: center;
+}
+
+/* Quote Section */
+.quote-section {
+    margin-bottom: 3rem;
+    max-width: 800px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+blockquote {
+    font-size: 1.4rem;
+    font-style: italic;
+    margin-bottom: 1rem;
+    color: var(--text-color);
+    line-height: 1.6;
+}
+
+cite {
+    font-family: var(--font-heading);
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    opacity: 0.7;
+}
+
+/* Tab Navigation */
+.tab-nav {
+    display: inline-flex;
+    background-color: var(--nav-bg);
+    border-radius: 50px;
+    padding: 0.5rem;
+    gap: 0.5rem;
+    margin-bottom: 3rem;
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.05);
+}
+
+.tab-btn {
+    background: transparent;
+    border: none;
+    padding: 0.8rem 2rem;
+    border-radius: 40px;
+    font-family: var(--font-heading);
+    font-weight: 700;
+    font-size: 0.9rem;
+    color: var(--text-color);
+    cursor: pointer;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+.tab-btn:hover {
+    opacity: 0.7;
+}
+
+.tab-btn.active {
+    background-color: var(--accent-color);
+    color: var(--accent-text);
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+}
+
+/* Content Card */
+.content-display {
+    background-color: var(--card-bg);
+    padding: 4rem;
+    /* More breathing room */
+    border-radius: 20px;
+    min-height: 500px;
+    /* Layout stability */
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    /* Start from top */
+    border: 1px solid rgba(0, 0, 0, 0.05);
+    /* Subtle border */
+    width: 100%;
+    /* Take full container width */
+}
+
+/* Specific Content Styles */
+.content-display img {
+    max-width: 100%;
+    max-height: 70vh;
+    /* Allow taller images */
+    border-radius: 4px;
+    /* Slight rounding like a canvas */
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+    margin-bottom: 3rem;
+    object-fit: contain;
+}
+
+.content-display h2 {
+    font-family: var(--font-heading);
+    font-size: 3rem;
+    /* Larger */
+    margin-bottom: 0.5rem;
+    font-weight: 400;
+}
+
+.content-display .subtitle {
+    font-style: italic;
+    color: var(--accent-color);
+    margin-bottom: 3rem;
+    font-size: 1.4rem;
+}
+
+.content-display .description,
+.content-display p.description {
+    text-align: justify;
+    max-width: 1000px;
+    line-height: 2;
+    font-size: 1.25rem;
+    margin: 0 auto;
+}
+
+/* Reading Section - Book Page Style */
+.reading-container {
+    max-width: 700px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 2rem 0;
+    text-align: justify;
+}
+
+.prose-paragraph {
+    font-size: 1.15rem;
+    line-height: 1.8;
+    margin-bottom: 1.5rem;
+    text-indent: 2rem;
+    text-align: justify;
+    color: var(--text-color);
+}
+
+.prose-paragraph.first-para {
+    text-indent: 0;
+}
+
+/* Drop Cap */
+.drop-cap {
+    float: left;
+    font-family: var(--font-heading);
+    font-size: 4rem;
+    line-height: 0.8;
+    padding-right: 0.5rem;
+    padding-top: 0.1rem;
+    color: var(--accent-color);
+    font-weight: 400;
+}
+
+/* Legacy poem styles - keep for backwards compatibility */
+.poem-container {
+    text-align: center;
+    max-width: 900px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 2rem 3rem;
+}
+
+.poem-lines {
+    white-space: pre-wrap;
+    font-size: 1.3rem;
+    line-height: 2;
+    text-align: left;
+    display: inline-block;
+    max-width: 100%;
+}
+
+/* Loader */
+.loader {
+    font-family: var(--font-heading);
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    opacity: 0.5;
+}
+
+/* Fullscreen Overlay */
+.fullscreen-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: rgba(0, 0, 0, 0.95);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+    cursor: zoom-out;
+    animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+.fullscreen-overlay img {
+    max-width: 95vw;
+    max-height: 95vh;
+    object-fit: contain;
+    border-radius: 8px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8);
+}
+
+.close-fullscreen {
+    position: absolute;
+    top: 20px;
+    right: 30px;
+    font-size: 3rem;
+    color: white;
+    background: none;
+    border: none;
+    cursor: pointer;
+    opacity: 0.7;
+    transition: opacity 0.2s;
+}
+
+.close-fullscreen:hover {
+    opacity: 1;
+}
+
+/* Artwork image hover hint */
+.artwork-image {
+    cursor: zoom-in;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.artwork-image:hover {
+    transform: scale(1.02);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.2);
+}
+
+/* YouTube Embed Container */
+.youtube-container {
+    width: 100%;
+    max-width: 800px;
+    margin: 2rem auto;
+}
+
+.youtube-container iframe {
+    width: 100%;
+    height: 450px;
+    border-radius: 12px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+}
+
+.youtube-fallback {
+    margin-top: 1.5rem;
+    font-size: 1.1rem;
+}
+
+.youtube-fallback a {
+    color: var(--accent-color);
+    text-decoration: none;
+    font-weight: 600;
+    padding: 0.5rem 1rem;
+    border: 2px solid var(--accent-color);
+    border-radius: 25px;
+    transition: all 0.3s ease;
+}
+
+.youtube-fallback a:hover {
+    background: var(--accent-color);
+    color: var(--accent-text);
+}
+
+.youtube-fallback .note {
+    display: block;
+    margin-top: 0.5rem;
+    font-size: 0.85rem;
+    opacity: 0.6;
+}
