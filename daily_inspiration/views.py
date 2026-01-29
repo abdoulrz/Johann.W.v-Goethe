@@ -1,5 +1,6 @@
 from django.shortcuts import render
 from django.http import JsonResponse, HttpResponse
+from django.views.decorators.cache import cache_page
 from django_ratelimit.decorators import ratelimit
 from django_ratelimit.exceptions import Ratelimited
 import requests
@@ -19,6 +20,13 @@ def ratelimit_handler(request, exception):
 
 @ratelimit(key='ip', rate='30/m', method='GET', block=True)
 def get_music(request):
+    """
+    Gets a random music track from Deezer API with 30-second preview.
+    Returns track info + YouTube search link for full listening.
+    """
+    from django.core.cache import cache
+    from urllib.parse import quote_plus
+    
     # Curated list of artists for contemplative music
     artists = [
         'Nils Frahm',
@@ -33,35 +41,61 @@ def get_music(request):
         'Fabrizio Paterlini',
         'Goldmund',
         'Dustin O\'Halloran',
-        'Debussy piano',
-        'Chopin nocturne',
+        'Debussy',
+        'Chopin',
         'Erik Satie',
     ]
     
     try:
-        from youtube_search import YoutubeSearch
-        
         # Pick a random artist to search
         query = random.choice(artists)
-        results = YoutubeSearch(query, max_results=10).to_dict()
+        cache_key = f'deezer_search_{query.replace(" ", "_").lower()}'
+        
+        # Try to get cached results for this artist
+        results = cache.get(cache_key)
+        
+        if results is None:
+            # Cache miss - query Deezer API
+            deezer_url = f'https://api.deezer.com/search?q={quote_plus(query)}&limit=15'
+            response = requests.get(deezer_url, timeout=5)
+            data = response.json()
+            
+            if data.get('data'):
+                # Filter to tracks that have a preview URL
+                results = [track for track in data['data'] if track.get('preview')]
+                if results:
+                    # Cache results for 30 minutes
+                    cache.set(cache_key, results, 1800)
         
         if results:
-            video = random.choice(results)
+            track = random.choice(results)
+            
+            # Build YouTube search URL for full listening
+            youtube_query = f"{track['title']} {track['artist']['name']}"
+            youtube_url = f"https://www.youtube.com/results?search_query={quote_plus(youtube_query)}"
+            
             return JsonResponse({
-                'video_id': video['id'],
-                'title': video['title'],
-                'channel': video['channel'],
-                'duration': video['duration'],
-                'thumbnail': video['thumbnails'][0] if video.get('thumbnails') else None
+                'title': track['title'],
+                'artist': track['artist']['name'],
+                'album': track.get('album', {}).get('title', ''),
+                'album_art': track.get('album', {}).get('cover_medium', ''),
+                'preview_url': track['preview'],  # 30-second MP3
+                'youtube_url': youtube_url,
+                'duration': track.get('duration', 30),
             })
         else:
-            return JsonResponse({'error': 'No videos found'}, status=404)
+            return JsonResponse({'error': 'No tracks found'}, status=404)
+    except requests.Timeout:
+        return JsonResponse({'error': 'Deezer API timeout'}, status=504)
     except Exception as e:
         return JsonResponse({'error': str(e)}, status=500)
 
 
 @ratelimit(key='ip', rate='30/m', method='GET', block=True)
 def get_quote(request):
+    """
+    Gets a random quote from ZenQuotes API.
+    """
     try:
         url = 'https://zenquotes.io/api/random'
         response = requests.get(url)

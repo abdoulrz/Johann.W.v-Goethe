@@ -51,6 +51,11 @@ A comprehensive checklist to ensure a smooth, secure, and professional deploymen
       ...
   ]
   ```
+- [ ] Generate `favicon.ico` from `favicon.png` for older browsers:
+  ```bash
+  # Use online converter (favicon.io) or ImageMagick:
+  magick convert favicon.png -define icon:auto-resize=32,16 favicon.ico
+  ```
 - [ ] Run `collectstatic` before deployment:
   ```bash
   python manage.py collectstatic --noinput
@@ -69,6 +74,30 @@ A comprehensive checklist to ensure a smooth, secure, and professional deploymen
 - [ ] Back up database before major updates
 
 ---
+
+## ⚡ Caching
+
+> [!IMPORTANT]
+> The app uses file-based caching in development. For production, switch to Redis or Memcached for better performance.
+
+- [ ] Install Redis on your production server
+- [ ] Add `django-redis` to requirements:
+  ```
+  django-redis==5.4.0
+  ```
+- [ ] Update `CACHES` in `settings.py` for production:
+  ```python
+  CACHES = {
+      'default': {
+          'BACKEND': 'django_redis.cache.RedisCache',
+          'LOCATION': 'redis://127.0.0.1:6379/1',
+          'OPTIONS': {
+              'CLIENT_CLASS': 'django_redis.client.DefaultClient',
+          }
+      }
+  }
+  ```
+- [ ] Add `cache/` to `.gitignore` (already done)
 
 ## 🌐 Hosting Platform Setup
 

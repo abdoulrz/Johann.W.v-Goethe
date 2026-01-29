@@ -105,24 +105,7 @@ Without a proper **WCAG compliance audit** by accessibility experts, the app may
 
 ---
 
-## 7. No Internationalization (i18n)
-
-### Description
-The app is **English-only**. PoetryDB primarily serves English poems. UI text is hardcoded.
-
-### Why It's Hard to Solve
-- Poetry APIs for other languages are rare
-- Translation of UI requires proper i18n framework
-- Cultural context differs (quotes may not translate well)
-
-### Partial Mitigations
-- [ ] Use Django's i18n framework for UI strings
-- [ ] Research multilingual poetry sources (future)
-- [ ] Allow user to set language preference for UI
-
----
-
-## 8. Third-Party API Dependency Risk
+## 7. Third-Party API Dependency Risk
 
 ### Description
 The app heavily relies on external APIs (Met Museum, PoetryDB, ZenQuotes, YouTube). If any API goes down, rate-limits, or shuts down, functionality breaks.
@@ -150,7 +133,6 @@ The app heavily relies on external APIs (Met Museum, PoetryDB, ZenQuotes, YouTub
 | No Social Features | Scope | By design | Medium |
 | Limited Offline | Technical | Partially | Low |
 | No A11y Audit | Process | Partially | Medium |
-| No i18n | Feature Gap | Partially | Medium |
 | API Dependency | External | Partially | Medium |
 
 ---

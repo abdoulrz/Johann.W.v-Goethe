@@ -1,5 +1,4 @@
 django
 requests
-youtube-search
 python-decouple
 django-ratelimit

@@ -3,7 +3,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const themeIcon = document.getElementById('theme-icon');
     const html = document.documentElement;
     const contentDisplay = document.getElementById('main-content');
-    const tabBtns = document.querySelectorAll('.tab-btn');
+    const tabBtns = document.querySelectorAll('.tab-btn:not(.history-toggle)');
 
     // State for cached content so we don't refetch on every tab switch
     const contentCache = {
@@ -13,6 +13,92 @@ document.addEventListener('DOMContentLoaded', () => {
         speak: null
     };
     let activeTab = 'see';
+
+    // ============================================
+    // HISTORY SYSTEM (localStorage)
+    // ============================================
+    const HISTORY_KEY = 'goethe_history';
+    const MAX_HISTORY = 50;
+
+    function getHistory() {
+        try {
+            return JSON.parse(localStorage.getItem(HISTORY_KEY)) || { see: [], read: [], hear: [], speak: [] };
+        } catch {
+            return { see: [], read: [], hear: [], speak: [] };
+        }
+    }
+
+    function addToHistory(tab, item) {
+        const history = getHistory();
+        // Add to front, remove duplicates by title
+        history[tab] = [item, ...history[tab].filter(h => h.title !== item.title)].slice(0, MAX_HISTORY);
+        localStorage.setItem(HISTORY_KEY, JSON.stringify(history));
+    }
+
+    function renderHistoryPanel() {
+        const history = getHistory();
+        const panel = document.getElementById('history-panel');
+        if (!panel) return;
+
+        const tabs = ['see', 'read', 'hear', 'speak'];
+        const icons = { see: '🖼️', read: '📜', hear: '🎵', speak: '💬' };
+        const labels = { see: 'Art', read: 'Poems', hear: 'Music', speak: 'Quotes' };
+
+        let html = '<h2>History</h2><button class="close-history" onclick="window.closeHistory()">×</button>';
+
+        tabs.forEach(tab => {
+            const items = history[tab];
+            if (items.length > 0) {
+                html += `<div class="history-section"><h3>${icons[tab]} ${labels[tab]}</h3>`;
+                items.slice(0, 10).forEach((item, idx) => {
+                    html += `<div class="history-item" onclick="window.loadHistoryItem('${tab}', ${idx})">
+                        ${item.thumbnail ? `<img src="${item.thumbnail}" alt="">` : ''}
+                        <div class="history-text">
+                            <strong>${item.title}</strong>
+                            <small>${item.subtitle || ''}</small>
+                        </div>
+                    </div>`;
+                });
+                html += '</div>';
+            }
+        });
+
+        if (tabs.every(t => history[t].length === 0)) {
+            html += '<p class="history-empty">No history yet. Explore some content!</p>';
+        }
+
+        panel.innerHTML = html;
+    }
+
+    window.openHistory = function () {
+        renderHistoryPanel();
+        document.getElementById('history-panel').classList.add('open');
+    };
+
+    window.closeHistory = function () {
+        document.getElementById('history-panel').classList.remove('open');
+    };
+
+    window.loadHistoryItem = function (tab, idx) {
+        const history = getHistory();
+        const item = history[tab][idx];
+        if (item && item.html) {
+            // Switch to that tab
+            tabBtns.forEach(btn => {
+                btn.classList.remove('active');
+                btn.setAttribute('aria-selected', 'false');
+                if (btn.getAttribute('data-tab') === tab) {
+                    btn.classList.add('active');
+                    btn.setAttribute('aria-selected', 'true');
+                }
+            });
+            activeTab = tab;
+            contentCache[tab] = item.html;
+            contentDisplay.innerHTML = item.html;
+            contentDisplay.insertAdjacentHTML('beforeend', createRefreshButton());
+            window.closeHistory();
+        }
+    };
 
     // Theme Logic
     const savedTheme = localStorage.getItem('theme') || 'horus';
@@ -84,6 +170,39 @@ document.addEventListener('DOMContentLoaded', () => {
             </div>
         `;
     }
+
+    // ============================================
+    // REFRESH BUTTON
+    // ============================================
+    function createRefreshButton() {
+        return `
+            <button class="refresh-btn" onclick="window.refreshContent()" aria-label="Get new content" title="Get new content">
+                ↻
+            </button>
+        `;
+    }
+
+    // Global function for refresh button click
+    window.refreshContent = async function () {
+        const refreshBtn = document.querySelector('.refresh-btn');
+        if (refreshBtn) {
+            refreshBtn.classList.add('spinning');
+            refreshBtn.disabled = true;
+        }
+
+        // Clear cache for current tab
+        contentCache[activeTab] = null;
+
+        // Reload content
+        await loadContent(activeTab);
+
+        // Remove spinning animation
+        const newRefreshBtn = document.querySelector('.refresh-btn');
+        if (newRefreshBtn) {
+            newRefreshBtn.classList.remove('spinning');
+            newRefreshBtn.disabled = false;
+        }
+    };
 
     // Tab Logic with Keyboard Navigation
     tabBtns.forEach((btn, index) => {
@@ -172,6 +291,11 @@ document.addEventListener('DOMContentLoaded', () => {
         if (contentCache[tab]) {
             contentDisplay.innerHTML = contentCache[tab];
 
+            // Add refresh button if not already present
+            if (!contentDisplay.querySelector('.refresh-btn')) {
+                contentDisplay.insertAdjacentHTML('beforeend', createRefreshButton());
+            }
+
             // Re-attach click handler for art images
             if (tab === 'see') {
                 const artImg = contentDisplay.querySelector('.artwork-image');
@@ -201,6 +325,11 @@ document.addEventListener('DOMContentLoaded', () => {
             case 'speak':
                 await renderWisdom();
                 break;
+        }
+
+        // Add refresh button after content loads
+        if (!contentDisplay.querySelector('.refresh-btn')) {
+            contentDisplay.insertAdjacentHTML('beforeend', createRefreshButton());
         }
     }
 
@@ -245,6 +374,14 @@ document.addEventListener('DOMContentLoaded', () => {
                 `;
                 contentCache.see = htmlContent;
                 contentDisplay.innerHTML = htmlContent;
+
+                // Add to history
+                addToHistory('see', {
+                    title: art.title,
+                    subtitle: art.artistDisplayName || 'Unknown Artist',
+                    thumbnail: art.primaryImageSmall || art.primaryImage,
+                    html: htmlContent
+                });
 
                 // Add fullscreen click handler
                 const artImg = contentDisplay.querySelector('.artwork-image');
@@ -319,6 +456,13 @@ document.addEventListener('DOMContentLoaded', () => {
             `;
             contentCache.read = htmlContent;
             contentDisplay.innerHTML = htmlContent;
+
+            // Add to history
+            addToHistory('read', {
+                title: poem.title,
+                subtitle: `by ${poem.author}`,
+                html: htmlContent
+            });
         } catch (e) {
             console.error('Poem fetch failed:', e);
             contentDisplay.innerHTML = showError('The poet is resting. Please try again.', '📜');
@@ -326,34 +470,41 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     async function renderMusic() {
-        if (contentCache.hear) {
-            contentDisplay.innerHTML = contentCache.hear;
-            return;
-        }
 
         try {
             const data = await fetchWithRetry('/get-music/');
 
-            if (data.video_id) {
-                const youtubeUrl = `https://www.youtube.com/watch?v=${data.video_id}`;
+            if (data.preview_url) {
+                // Only show album name if different from track title
+                const showAlbum = data.album && data.album !== data.title;
+
                 const htmlContent = `
-                    <h2>${data.title}</h2>
-                    <p class="subtitle">${data.channel} • ${data.duration}</p>
-                    <div class="youtube-container">
-                        <iframe 
-                            src="https://www.youtube-nocookie.com/embed/${data.video_id}?autoplay=0&rel=0" 
-                            frameborder="0" 
-                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
-                            allowfullscreen>
-                        </iframe>
+                    <div class="music-player">
+                        <div class="music-artwork">
+                            <img src="${data.album_art}" alt="${data.album}" loading="lazy">
+                        </div>
+                        <div class="music-info">
+                            <h2>${data.title}</h2>
+                            <p class="subtitle">${data.artist}${showAlbum ? ` • ${data.album}` : ''}</p>
+                        </div>
+                        <audio controls>
+                            <source src="${data.preview_url}" type="audio/mpeg">
+                        </audio>
+                        <a href="${data.youtube_url}" target="_blank" rel="noopener" class="youtube-link">
+                            ▶ Listen Full on YouTube
+                        </a>
                     </div>
-                    <p class="youtube-fallback">
-                        <a href="${youtubeUrl}" target="_blank" rel="noopener">▶ Open on YouTube</a>
-                        <span class="note">(if embed is blocked)</span>
-                    </p>
                 `;
                 contentCache.hear = htmlContent;
                 contentDisplay.innerHTML = htmlContent;
+
+                // Add to history
+                addToHistory('hear', {
+                    title: data.title,
+                    subtitle: data.artist,
+                    thumbnail: data.album_art,
+                    html: htmlContent
+                });
             } else if (data.error) {
                 contentDisplay.innerHTML = showError(`The muse is quiet: ${data.error}`, '🎵');
             } else {
@@ -366,13 +517,10 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     async function renderWisdom() {
-        if (contentCache.speak) {
-            contentDisplay.innerHTML = contentCache.speak;
-            return;
-        }
 
         try {
-            const data = await fetchWithRetry('/get-quote/');
+            // Add timestamp to prevent browser caching
+            const data = await fetchWithRetry(`/get-quote/?t=${Date.now()}`);
 
             if (data.q) {
                 const htmlContent = `
@@ -385,6 +533,13 @@ document.addEventListener('DOMContentLoaded', () => {
                 `;
                 contentCache.speak = htmlContent;
                 contentDisplay.innerHTML = htmlContent;
+
+                // Add to history
+                addToHistory('speak', {
+                    title: data.q.substring(0, 50) + (data.q.length > 50 ? '...' : ''),
+                    subtitle: `— ${data.a}`,
+                    html: htmlContent
+                });
             } else {
                 contentDisplay.innerHTML = showError('Wisdom is silent today.', '💭');
             }
