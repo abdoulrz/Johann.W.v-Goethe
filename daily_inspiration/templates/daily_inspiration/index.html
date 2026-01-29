@@ -32,33 +32,40 @@
     <link
         href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,400&display=swap"
         rel="stylesheet">
-    <link rel="stylesheet" href="{% static 'css/styles.css' %}?v=6">
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}?v=7">
     <link rel="icon" type="image/png" href="{% static 'favicon.png' %}">
 </head>
 
 <body>
+    <!-- Skip to main content link for keyboard users -->
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+
     <div class="app-layout">
-        <main class="main-container">
-            <section class="content-display" id="main-content">
+        <main class="main-container" role="main">
+            <section class="content-display" id="main-content" aria-live="polite" aria-atomic="true">
                 <!-- Dynamic content loads here -->
-                <div class="loader">Unveiling the visual...</div>
+                <div class="loader" role="status">Unveiling the visual...</div>
             </section>
         </main>
 
-        <aside class="sidebar">
-            <button id="theme-toggle" aria-label="Toggle Theme">
-                <span class="icon" id="theme-icon">𓂀</span>
+        <aside class="sidebar" role="complementary" aria-label="Navigation">
+            <button id="theme-toggle" aria-label="Toggle between day and night theme" aria-pressed="false">
+                <span class="icon" id="theme-icon" aria-hidden="true">𓂀</span>
             </button>
-            <nav class="tab-nav">
-                <button class="tab-btn active" data-tab="see">SEE</button>
-                <button class="tab-btn" data-tab="read">READ</button>
-                <button class="tab-btn" data-tab="hear">HEAR</button>
-                <button class="tab-btn" data-tab="speak">SPEAK</button>
+            <nav class="tab-nav" role="tablist" aria-label="Content sections">
+                <button class="tab-btn active" data-tab="see" role="tab" aria-selected="true"
+                    aria-controls="main-content" id="tab-see">SEE</button>
+                <button class="tab-btn" data-tab="read" role="tab" aria-selected="false" aria-controls="main-content"
+                    id="tab-read">READ</button>
+                <button class="tab-btn" data-tab="hear" role="tab" aria-selected="false" aria-controls="main-content"
+                    id="tab-hear">HEAR</button>
+                <button class="tab-btn" data-tab="speak" role="tab" aria-selected="false" aria-controls="main-content"
+                    id="tab-speak">SPEAK</button>
             </nav>
         </aside>
     </div>
 
-    <script src="{% static 'js/app.js' %}?v=6"></script>
+    <script src="{% static 'js/app.js' %}?v=7"></script>
 </body>
 
 </html>

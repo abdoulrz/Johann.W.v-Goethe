@@ -27,6 +27,11 @@ document.addEventListener('DOMContentLoaded', () => {
     function applyTheme(theme) {
         html.setAttribute('data-theme', theme);
         localStorage.setItem('theme', theme);
+
+        // Update aria-pressed for accessibility
+        const isNightMode = theme === 'thoth';
+        themeToggle.setAttribute('aria-pressed', isNightMode.toString());
+
         if (theme === 'horus') {
             // Horus - Day theme, show Thoth symbol to switch
             themeIcon.textContent = '𓁟';
@@ -80,19 +85,51 @@ document.addEventListener('DOMContentLoaded', () => {
         `;
     }
 
-    // Tab Logic
-    tabBtns.forEach(btn => {
+    // Tab Logic with Keyboard Navigation
+    tabBtns.forEach((btn, index) => {
         btn.addEventListener('click', () => {
-            // Remove active class from all
-            tabBtns.forEach(b => b.classList.remove('active'));
-            // Add to clicked
-            btn.classList.add('active');
+            activateTab(btn);
+        });
 
-            const tab = btn.getAttribute('data-tab');
-            activeTab = tab; // Update global state
-            loadContent(tab);
+        // Keyboard navigation for tabs (arrow keys, Home, End)
+        btn.addEventListener('keydown', (e) => {
+            let targetIndex = index;
+
+            if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
+                e.preventDefault();
+                targetIndex = (index + 1) % tabBtns.length;
+            } else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
+                e.preventDefault();
+                targetIndex = (index - 1 + tabBtns.length) % tabBtns.length;
+            } else if (e.key === 'Home') {
+                e.preventDefault();
+                targetIndex = 0;
+            } else if (e.key === 'End') {
+                e.preventDefault();
+                targetIndex = tabBtns.length - 1;
+            }
+
+            if (targetIndex !== index) {
+                tabBtns[targetIndex].focus();
+                activateTab(tabBtns[targetIndex]);
+            }
         });
     });
+
+    function activateTab(btn) {
+        // Remove active class and aria-selected from all
+        tabBtns.forEach(b => {
+            b.classList.remove('active');
+            b.setAttribute('aria-selected', 'false');
+        });
+        // Add to clicked
+        btn.classList.add('active');
+        btn.setAttribute('aria-selected', 'true');
+
+        const tab = btn.getAttribute('data-tab');
+        activeTab = tab;
+        loadContent(tab);
+    }
 
     // Skeleton templates for each content type
     const skeletons = {
