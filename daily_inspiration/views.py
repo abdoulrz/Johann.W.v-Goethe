@@ -28,23 +28,37 @@ def get_music(request):
     from urllib.parse import quote_plus
     
     # Curated list of artists for contemplative music
-    artists = [
-        'Nils Frahm',
-        'Gibran Alcocer',
-        'Klaudyna Zolnierek',
-        'Ólafur Arnalds',
-        'Max Richter',
-        'Ludovico Einaudi',
-        'Yann Tiersen',
-        'Joep Beving',
-        'Hania Rani',
-        'Fabrizio Paterlini',
-        'Goldmund',
-        'Dustin O\'Halloran',
-        'Debussy',
-        'Chopin',
-        'Erik Satie',
+    # Curated list of artists for contemplative music (Global & Quality)
+    # Can be filtered by region via query parameter
+    default_artists = [
+        # Western/Neoclassical
+        'Nils Frahm', 'Gibran Alcocer', 'Ólafur Arnalds', 'Max Richter',
+        'Ludovico Einaudi', 'Hania Rani', 'Fabrizio Paterlini', 'Goldmund',
+        'Erik Satie', 'Debussy', 'Chopin',
+        
+        # African (Kora, Desert Blues)
+        'Toumani Diabaté', 'Ballaké Sissoko', 'Ali Farka Touré', 'Sona Jobarteh',
+        
+        # Asian (Piano, Sitar, Pipa, Guqin)
+        'Ryuichi Sakamoto', 'Joe Hisaishi', 'Yiruma', 'Ravi Shankar', 
+        'Anoushka Shankar', 'Wu Man', 'Liu Fang',
+        
+        # Middle Eastern (Oud, Qanun)
+        'Anouar Brahem', 'Le Trio Joubran', 'Munir Bashir', 'Mercan Dede',
+        
+        # Latin American (Charango, Guitar)
+        'Gustavo Santaolalla', 'Egberto Gismonti',
+        
+        # Nordic/Ambient
+        'Sigur Rós', 'Brian Eno'
     ]
+    
+    # Check if region-specific artists are requested
+    artists_param = request.GET.get('artists', '')
+    if artists_param:
+        artists = [artist.strip() for artist in artists_param.split(',')]
+    else:
+        artists = default_artists
     
     try:
         # Pick a random artist to search

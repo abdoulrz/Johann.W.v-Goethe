@@ -1,36 +1,38 @@
 :root {
-    /* Horus Theme (Day) - Based on screenshot */
-    --bg-color: #fdfbef;
-    /* Creamy background */
+    /* Horus Theme (Day) - Neumorphic */
+    --bg-color: #e8e4d8;
+    /* Soft beige background */
     --text-color: #5d4037;
     /* Brownish text */
-    --accent-color: #e68a00;
+    --accent-color: #d4940a;
     /* Orange/Gold for active tab */
     --accent-text: #ffffff;
-    --nav-bg: #f4e9d9;
-    /* Lighter beige for nav bar */
-    --card-bg: #ffffff;
-    /* White/Cream card */
-    --shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+    --nav-bg: #e8e4d8;
+    /* Same as background for neumorphism */
+    --card-bg: #e8e4d8;
+    /* Same as background */
+    --shadow: 8px 8px 16px rgba(0, 0, 0, 0.15), -8px -8px 16px rgba(255, 255, 255, 0.7);
+    --shadow-inset: inset 4px 4px 8px rgba(0, 0, 0, 0.1), inset -4px -4px 8px rgba(255, 255, 255, 0.6);
 
     --font-heading: 'Cinzel', serif;
     --font-body: 'Cormorant Garamond', serif;
 }
 
 [data-theme="thoth"] {
-    /* Thoth Theme (Night) */
-    --bg-color: #0d1117;
-    /* Deep dark blue/black */
+    /* Thoth Theme (Night) - Neumorphic */
+    --bg-color: #1a1f26;
+    /* Soft dark background */
     --text-color: #c9d1d9;
     /* Soft grey text */
     --accent-color: #58a6ff;
     /* Blue accent */
-    --accent-text: #0d1117;
-    --nav-bg: #161b22;
-    /* Darker nav bar */
-    --card-bg: #21262d;
-    /* Dark card */
-    --shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+    --accent-text: #1a1f26;
+    --nav-bg: #1a1f26;
+    /* Same as background */
+    --card-bg: #1a1f26;
+    /* Same as background */
+    --shadow: 8px 8px 16px rgba(0, 0, 0, 0.4), -8px -8px 16px rgba(255, 255, 255, 0.02);
+    --shadow-inset: inset 4px 4px 8px rgba(0, 0, 0, 0.3), inset -4px -4px 8px rgba(255, 255, 255, 0.03);
 }
 
 * {
@@ -144,7 +146,7 @@ body {
 }
 
 .tab-btn {
-    background: transparent;
+    background: var(--bg-color);
     border: none;
     padding: 0.75rem 0.5rem;
     font-family: var(--font-heading);
@@ -154,37 +156,41 @@ body {
     cursor: pointer;
     letter-spacing: 1px;
     text-transform: uppercase;
-    border-bottom: 1px solid rgba(0, 0, 0, 0.05);
-    transition: all 0.2s ease;
+    border-bottom: none;
+    transition: all 0.3s ease;
+    box-shadow: var(--shadow);
+    margin-bottom: 0.5rem;
+    border-radius: 10px;
 }
 
 .tab-btn:last-child {
-    border-bottom: none;
+    margin-bottom: 0;
 }
 
 .tab-btn:hover {
-    background-color: rgba(0, 0, 0, 0.05);
+    color: var(--accent-color);
 }
 
 .tab-btn.active {
-    background-color: var(--accent-color);
-    color: var(--accent-text);
+    background: var(--bg-color);
+    color: var(--accent-color);
+    box-shadow: var(--shadow-inset);
 }
 
-/* Content Card */
+/* Content Card - Neumorphic */
 .content-display {
     background-color: var(--card-bg);
     padding: 2rem;
-    border-radius: 20px;
-    min-height: 400px;
-    max-height: calc(100vh - 120px);
-    overflow-y: auto;
+    border-radius: 30px;
+    height: calc(100vh - 120px);
+    overflow: hidden;
     box-shadow: var(--shadow);
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: flex-start;
-    border: 1px solid rgba(0, 0, 0, 0.05);
+    gap: 0.5rem;
+    border: none;
     width: 100%;
     flex: 1;
 }
@@ -192,50 +198,131 @@ body {
 /* Specific Content Styles */
 .content-display img {
     max-width: 100%;
-    max-height: 45vh;
+    max-height: 40vh;
+    /* Reduced max height */
     border-radius: 4px;
     box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
-    margin-bottom: 1rem;
+    margin: 0.5rem 0;
+    /* Minimal margin */
     object-fit: contain;
 }
 
 .content-display h2 {
     font-family: var(--font-heading);
-    font-size: 2rem;
-    margin-bottom: 0.3rem;
+    font-size: 1.75rem;
+    /* Slightly smaller */
+    margin-bottom: 0.2rem;
     font-weight: 400;
+    text-align: center;
 }
 
 .content-display .subtitle {
     font-style: italic;
     color: var(--accent-color);
-    margin-bottom: 1rem;
-    font-size: 1.1rem;
+    margin-bottom: 0.5rem;
+    font-size: 1rem;
+    text-align: center;
+}
+
+/* New Art Footer Layout */
+.art-footer {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 2rem;
+    /* Increased gap */
+    margin-top: 0.5rem;
+    /* Small fixed margin instead of auto */
+    width: 100%;
+    padding-top: 0.5rem;
+    padding-bottom: 0.5rem;
+}
+
+.action-btn {
+    background: var(--bg-color);
+    border: none;
+    font-size: 1.8rem;
+    cursor: pointer;
+    color: var(--text-color);
+    opacity: 1;
+    transition: all 0.3s ease;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    box-shadow: var(--shadow);
+}
+
+.action-btn:hover {
+    box-shadow: var(--shadow-inset);
+    color: var(--accent-color);
+}
+
+.action-btn.liked {
+    color: #e0245e;
+    opacity: 1;
+    box-shadow: var(--shadow-inset);
 }
 
 .content-display .description,
 .content-display p.description {
-    text-align: justify;
-    max-width: 1000px;
-    line-height: 2;
-    font-size: 1.25rem;
-    margin: 0 auto;
+    text-align: center;
+    font-size: 1.1rem;
+    margin: 0;
+    max-width: 500px;
+    font-weight: 500;
+    /* Slightly bolder */
+    opacity: 0.9;
+    /* Keep text slightly distinct but legible */
 }
 
 /* Reading Section - Book Page Style */
 .reading-container {
-    max-width: 700px;
+    max-width: 800px;
     width: 100%;
     margin: 0 auto;
-    padding: 2rem 0;
+    padding: 1rem 0;
     text-align: justify;
+    overflow-y: auto;
+    /* Only text scrolls if absolutely needed */
+    max-height: calc(100vh - 250px);
+    /* Constrain height to prevent page scroll */
+    flex: 1;
+    padding-right: 0.5rem;
+    /* Space for scrollbar */
+    scrollbar-width: auto;
+    /* Firefox */
+}
+
+/* Custom Scrollbar Styling */
+.reading-container::-webkit-scrollbar {
+    width: 10px;
+}
+
+.reading-container::-webkit-scrollbar-track {
+    background: var(--bg-color);
+    border-radius: 10px;
+}
+
+.reading-container::-webkit-scrollbar-thumb {
+    background: var(--accent-color);
+    border-radius: 10px;
+    opacity: 0.7;
+}
+
+.reading-container::-webkit-scrollbar-thumb:hover {
+    background: var(--text-color);
+    opacity: 1;
 }
 
 .prose-paragraph {
-    font-size: 1.15rem;
-    line-height: 1.8;
-    margin-bottom: 1.5rem;
-    text-indent: 2rem;
+    font-size: 1.1rem;
+    line-height: 1.6;
+    margin-bottom: 1.2rem;
+    text-indent: 1.5rem;
     text-align: justify;
     color: var(--text-color);
 }
@@ -248,7 +335,7 @@ body {
 .drop-cap {
     float: left;
     font-family: var(--font-heading);
-    font-size: 4rem;
+    font-size: 3.5rem;
     line-height: 0.8;
     padding-right: 0.5rem;
     padding-top: 0.1rem;
@@ -423,10 +510,7 @@ body {
     box-shadow: 0 6px 20px rgba(255, 0, 0, 0.4);
 }
 
-/* ============================================
-   REFRESH BUTTON
-   ============================================ */
-
+/* Refresh Button - Neumorphic */
 .refresh-btn {
     position: fixed;
     bottom: 2rem;
@@ -434,25 +518,22 @@ body {
     width: 50px;
     height: 50px;
     border-radius: 50%;
-    border: 2px solid var(--accent-color);
+    border: none;
     background: var(--bg-color);
     color: var(--accent-color);
     font-size: 1.5rem;
     cursor: pointer;
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
-    transition: transform 0.3s, background 0.3s, box-shadow 0.3s;
+    box-shadow: var(--shadow);
+    transition: all 0.3s ease;
     z-index: 100;
 }
 
 .refresh-btn:hover {
-    transform: scale(1.1);
-    background: var(--accent-color);
-    color: var(--bg-color);
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+    box-shadow: var(--shadow-inset);
 }
 
 .refresh-btn:active {
-    transform: scale(0.95);
+    box-shadow: var(--shadow-inset);
 }
 
 .refresh-btn:disabled {
@@ -810,4 +891,35 @@ a:focus-visible {
         animation-iteration-count: 1 !important;
         transition-duration: 0.01ms !important;
     }
+}
+
+/* ============================================
+   ART CONTENT STYLES
+   ============================================ */
+
+.art-header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+    text-align: center;
+}
+
+.region-badge {
+    display: inline-block;
+    font-family: var(--font-heading);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    padding: 0.25rem 0.75rem;
+    border: 1px solid var(--accent-color);
+    border-radius: 50px;
+    color: var(--accent-color);
+    background: rgba(230, 138, 0, 0.05);
+    margin-top: 0.25rem;
+}
+
+[data-theme="thoth"] .region-badge {
+    background: rgba(88, 166, 255, 0.1);
 }
